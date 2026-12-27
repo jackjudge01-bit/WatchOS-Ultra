@@ -22,6 +22,7 @@ void buildAppMedia(lv_obj_t* scr);
 void buildCalib(lv_obj_t* scr);
 void buildTools(lv_obj_t* scr);           // Monarch field-op tool suite
 void buildDeauth(lv_obj_t* scr);          // Field-Op: targeted deauth + blackout app
+void buildReconWifi(lv_obj_t* scr);       // Recon: WiFi dashboard (scope + RSSI waveform + drill)
 
 // watch face helpers used by the engine and the face picker
 void faceNext();

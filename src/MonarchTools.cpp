@@ -213,8 +213,12 @@ static bool wifiMacSpoofTool(const char* args, char* out, size_t cap) {
 // --- wifi.promiscuous_start: start sniffing on a channel ---
 static volatile bool sPromiscActive = false;
 static volatile uint32_t sPktCount = 0;
+static volatile int8_t sLastRssi = 0;      // RSSI of the most recent captured frame (dBm)
 
 static void IRAM_ATTR promiscuousCb(void* buf, wifi_promiscuous_pkt_type_t type) {
+    // Passive: read the receive-control RSSI of each frame as it arrives.
+    const wifi_promiscuous_pkt_t* pkt = (const wifi_promiscuous_pkt_t*)buf;
+    if (pkt) sLastRssi = (int8_t)pkt->rx_ctrl.rssi;
     sPktCount++;
 }
 
@@ -237,6 +241,7 @@ static bool wifiPromStartTool(const char* args, char* out, size_t cap) {
     }
     sPromiscActive = true;
     sPktCount = 0;
+    sLastRssi = 0;
     snprintf(out, cap, "{\"ok\":true,\"channel\":%d}", channel);
     return true;
 }
@@ -254,8 +259,8 @@ static bool wifiPromStatusTool(const char*, char* out, size_t cap) {
     uint8_t ch;
     wifi_second_chan_t sec;
     esp_wifi_get_channel(&ch, &sec);
-    snprintf(out, cap, "{\"active\":%s,\"channel\":%d,\"packets\":%u}",
-             sPromiscActive ? "true" : "false", ch, (unsigned)sPktCount);
+    snprintf(out, cap, "{\"active\":%s,\"channel\":%d,\"packets\":%u,\"rssi\":%d}",
+             sPromiscActive ? "true" : "false", ch, (unsigned)sPktCount, (int)sLastRssi);
     return true;
 }
 

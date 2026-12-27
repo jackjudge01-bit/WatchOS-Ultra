@@ -555,6 +555,7 @@ bool DisplayEngine::init() {
     pages::buildCalib(scr);
     pages::buildTools(scr);
     pages::buildDeauth(scr);
+    pages::buildReconWifi(scr);
 
     buildBanner();
     buildAodAndTorch();

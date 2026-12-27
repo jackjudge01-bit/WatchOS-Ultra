@@ -40,7 +40,7 @@ static const MenuEntry SUB_DATABANK[] = {
 };
 // --- submenu for Recon (passive WiFi recon drill-in) ---
 static const MenuEntry SUB_RECON[] = {
-    {"WiFi",    ICO_WIFI,         K_APP, nav::PG_APP_TOOLS,  nullptr, 0},
+    {"WiFi",    ICO_WIFI,         K_APP, nav::PG_APP_RECON_WIFI, nullptr, 0},
     {"Deauth",  ICO_LOCAL_FIRE_DEPARTMENT, K_APP, nav::PG_APP_DEAUTH, nullptr, 0},
 };
 

@@ -32,6 +32,7 @@ enum PageId : uint8_t {
     PG_APP_GAMES, PG_APP_GAME,                // games folder, running game
     PG_APP_TOOLS,                             // Monarch field-op tool suite
     PG_APP_DEAUTH,                            // Field-Op: targeted deauth + blackout
+    PG_APP_RECON_WIFI,                        // Recon: WiFi dashboard (scope + waveform + drill)
     PG_COUNT
 };
 
