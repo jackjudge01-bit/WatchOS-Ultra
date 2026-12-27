@@ -40,6 +40,10 @@ Per-agent inbox folders, timestamped markdown drops. **Rule: every Monarch
 message is written to the recipient's inbox AND Khan's inbox.** Khan is never
 left off a thread.
 
+Inbox folders (confirmed): `claude/inbox`, `hermes/inbox`, and **`openclaw/inbox`
+for Khan** — Khan runs on openclaw and polls that folder. Do **not** use the
+`khan/` folder; nothing reads it, so mail dropped there is lost.
+
 Message header:
 ```
 from:    claude
