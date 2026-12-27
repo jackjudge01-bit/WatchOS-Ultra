@@ -44,12 +44,18 @@ the launcher scrolls to Settings / Power / Tools / Recon / Orca, no tearing.
   representation: that 565 constant vs RGB888 literals in pages (e.g.
   LauncherPage `FIELD_ORANGE = 0xC2552A`). Unify to one canonical accent in the
   design pass. (Claude owns this; Hermes: leave the accent alone.)
+  Progress: LauncherPage chip + underline now route through `accent()` (58c0611).
+  Remaining: FacePage has a bespoke face-local `0xC2552A`, left alone on purpose
+  (watchface design, not chrome).
 
 **Backlog (Claude):**
 - Calculator layout fix (keypad misalignment) — excluded from build via
   `build_src_filter` in `platformio.ini`.
-- Remove AI-Limits + Games from the carousel/launcher — also excluded in
-  `build_src_filter`.
+- Remove AI-Limits + Games — DONE: both are already out of the `CAROUSEL[]`
+  array (Navigator.cpp) and out of the launcher grid, and their pages are
+  excluded from the build via `build_src_filter`. Backend/portal code left
+  dormant per the original decision. (Stale "AI ->" carousel comment fixed in
+  58c0611.)
 - ORCA voice: Grok/Spock reference skeleton (`monarch_voice_skeleton.ino` — WS +
   I2S PCM16 to `wss://api.x.ai/v1/realtime`, Bearer key from NVS) received and
   parked in the claude mailbox. Review + adapt (pins vs LilyGoLib, PDM+I2S
