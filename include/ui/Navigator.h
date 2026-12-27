@@ -3,7 +3,7 @@
 //  Navigator: page model, gesture recognition and composited transitions.
 //
 //  Information architecture (Wear OS / iOS inspired):
-//    carousel  LAUNCHER <- FACE -> AI -> ACTIVITY -> AGENDA -> POSITION -> LORA -> SYSTEM
+//    carousel  LAUNCHER <- FACE -> ACTIVITY -> AGENDA -> POSITION -> LORA -> SYSTEM
 //    sheets    FACE: swipe down = CONTROL centre, swipe up = NOTIFICATIONS
 //    apps      opened from the launcher, stacked; left-edge swipe = back,
 //              bottom-edge swipe up = home; side key = home / launcher

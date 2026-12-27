@@ -17,9 +17,10 @@ namespace pages {
 static const uint32_t MARK_TEAL   = 0x3CB2B8;   // teal tile
 static const uint32_t MARK_INK    = 0x241F21;   // black glyph ("M")
 
-// Orange is reserved for gated / Field-Op (the X class). Nothing at the top
-// level is X, so no orange here — only the header chip.
-static const uint32_t FIELD_ORANGE = 0xC2552A;
+// The Monarch accent (burnt orange) is reserved for gated / Field-Op (the X
+// class). Nothing at the top level is X, so the only accent here is the header
+// chip and the title underline — both drawn with the shared, user-settable
+// accent() instead of a hardcoded literal, so every page stays in step.
 
 enum Kind : uint8_t { K_APP, K_CAT };
 
@@ -80,7 +81,7 @@ static void showHeader(const char* titleTxt, bool withBack, const char* chip) {
 
     // orange field-ops chip (top right)
     if (chip) {
-        lv_obj_t* pill = ui::pill(sRootHead, chip, lv_color_hex(FIELD_ORANGE));
+        lv_obj_t* pill = ui::pill(sRootHead, chip, accent());
         lv_obj_align(pill, LV_ALIGN_TOP_RIGHT, -M_HEAD + 24, 8);
     }
 
@@ -187,7 +188,8 @@ void buildLauncher(lv_obj_t* scr) {
     lv_obj_t* u = box(sRootHead, 28, 4);
     lv_obj_set_style_radius(u, 2, 0);
     lv_obj_set_style_bg_opa(u, LV_OPA_COVER, 0);
-    lv_obj_set_style_bg_color(u, lv_color_hex(FIELD_ORANGE), 0);
+    lv_obj_set_style_bg_color(u, accent(), 0);
+    accReg(u, ACC_BG);
     lv_obj_set_pos(u, M_HEAD, 66);
 
     nav::PageDef d;
