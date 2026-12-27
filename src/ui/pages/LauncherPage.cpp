@@ -1,85 +1,129 @@
-// App launcher (left of the watch face / side key): icon grid with labels.
+// Monarch top-level launcher — field-instrument home page.
+// Matches the approved reference design (see mockup): MONARCH wordmark header
+// with an orange FIELD OPS chip, and a grid of teal mark-tiles. Category tiles
+// (Recon, Data Bank, Orca) drill into a submenu; leaf tiles open their app.
 #include "ui/Pages.h"
 #include "ui/UiKit.h"
 #include "ui/Navigator.h"
 #include "DisplayEngine.h"
+#include "SettingsStorage.h"
 
 using namespace ui;
 
 namespace pages {
 
-struct AppEntry {
+// Monarch mark: teal tile + black glyph (handover §5). We draw the teal square
+// and overlay the spec-light glyph; the real insignia is applied at boot.
+static const uint32_t MARK_TEAL   = 0x3CB2B8;   // teal tile
+static const uint32_t MARK_INK    = 0x241F21;   // black glyph ("M")
+
+// Orange is reserved for gated / Field-Op (the X class). Nothing at the top
+// level is X, so no orange here — only the header chip.
+static const uint32_t FIELD_ORANGE = 0xC2552A;
+
+enum Kind : uint8_t { K_APP, K_CAT };
+
+struct MenuEntry {
     const char* name;
     const char* icon;
-    uint32_t color;
-    nav::PageId page;          // PG_COUNT = special action
-    uint8_t action;            // 1 = torch
+    Kind kind;
+    nav::PageId page;
+    const MenuEntry* children;      // for categories
+    int childCount;
 };
 
-static const AppEntry APPS[] = {
-    {"Faces",   ICO_WATCH,             0xFF9F0A, nav::PG_APP_FACES,     0},
-    {"Calendar",      ICO_CALENDAR_MONTH,    0xFF453A, nav::PG_AGENDA,        0},
-    {"Activity",     ICO_DIRECTIONS_RUN,    0x30D158, nav::PG_ACTIVITY,      0},
-    {"Stopwatch",      ICO_TIMER,             0xFF9F0A, nav::PG_APP_STOPWATCH, 0},
-    {"Position",      ICO_MY_LOCATION,       0x64D2FF, nav::PG_POSITION,      0},
-    {"LoRa",          ICO_PODCASTS,          0xBF5AF2, nav::PG_LORA,          0},
-    {"Notifications",  ICO_NOTIFICATIONS,     0xFF375F, nav::PG_NOTIFS,        0},
-    {"Media",        ICO_PLAY_ARROW,        0xFF3B30, nav::PG_APP_MEDIA,     0},
-    {"Connect",     ICO_SMARTPHONE,        0x5E5CE6, nav::PG_APP_CONNECT,   0},
-    {"Flashlight",  ICO_FLASHLIGHT_ON,     0xFFD60A, nav::PG_COUNT,         1},
-    {"System",        ICO_MEMORY,            0x8E8E93, nav::PG_SYSTEM,        0},
-    {"Settings", ICO_SETTINGS,          0x636366, nav::PG_APP_SETTINGS,  0},
-    {"Calibration",  ICO_TUNE,              0x00FFFF, nav::PG_APP_CALIB,     0},
-    {"Power",       ICO_POWER_SETTINGS_NEW,0xFF453A, nav::PG_APP_POWER,     0},
-    {"Tools",        ICO_BOLT,              0xC2A5A5, nav::PG_APP_TOOLS,     0},
-    {"Deauth",       ICO_LOCAL_FIRE_DEPARTMENT,0xFF453A, nav::PG_APP_DEAUTH, 0},
+// --- submenu for Data Bank (media + future data apps) ---
+static const MenuEntry SUB_DATABANK[] = {
+    {"Media",   ICO_PLAY_ARROW,   K_APP, nav::PG_APP_MEDIA,  nullptr, 0},
+    {"Files",   ICO_LAYERS,       K_APP, nav::PG_APP_CONNECT, nullptr, 0},
 };
-static const int N_APPS = sizeof(APPS) / sizeof(APPS[0]);
+// --- submenu for Recon (passive WiFi recon drill-in) ---
+static const MenuEntry SUB_RECON[] = {
+    {"WiFi",    ICO_WIFI,         K_APP, nav::PG_APP_TOOLS,  nullptr, 0},
+    {"Deauth",  ICO_LOCAL_FIRE_DEPARTMENT, K_APP, nav::PG_APP_DEAUTH, nullptr, 0},
+};
 
-static void onApp(lv_event_t* e) {
-    const AppEntry& a = APPS[(int)(intptr_t)lv_event_get_user_data(e)];
-    haptic(HAPTIC_TICK);
-    if (a.action == 1) { DisplayEngine::setTorch(true); return; }
-    if (!nav::isCarousel(a.page) && a.page != nav::PG_NOTIFS && a.page != nav::PG_CONTROL) {
-        nav::openApp(a.page);
-        return;
+static const MenuEntry APPS[] = {
+    {"Faces",     ICO_WATCH,              K_APP, nav::PG_APP_FACES,     nullptr, 0},
+    {"Calendar",  ICO_CALENDAR_MONTH,     K_APP, nav::PG_AGENDA,       nullptr, 0},
+    {"Stopwatch", ICO_TIMER,              K_APP, nav::PG_APP_STOPWATCH,nullptr, 0},
+    {"Position",  ICO_MY_LOCATION,        K_APP, nav::PG_POSITION,     nullptr, 0},
+    {"LoRa",      ICO_PODCASTS,           K_APP, nav::PG_LORA,         nullptr, 0},
+    {"Notifs",    ICO_NOTIFICATIONS,      K_APP, nav::PG_NOTIFS,       nullptr, 0},
+    {"Data Bank", ICO_LAYERS,             K_CAT, nav::PG_COUNT,        SUB_DATABANK, 2},
+    {"Settings",  ICO_SETTINGS,           K_APP, nav::PG_APP_SETTINGS, nullptr, 0},
+    {"Power",     ICO_POWER_SETTINGS_NEW, K_APP, nav::PG_APP_POWER,    nullptr, 0},
+    {"Tools",     ICO_BOLT,               K_APP, nav::PG_APP_TOOLS,    nullptr, 0},
+    {"Recon",     ICO_RADAR,              K_CAT, nav::PG_COUNT,        SUB_RECON,  2},
+    {"Orca",      ICO_LOCK,               K_CAT, nav::PG_COUNT,        nullptr, 0},
+};
+static const int N_MENU = sizeof(APPS) / sizeof(APPS[0]);
+
+// --- simple drill-in stack (one level; enough for the reference) ---
+static lv_obj_t* sRootHead = nullptr;
+static lv_obj_t* sRootView = nullptr;
+static const MenuEntry* sCurrent = APPS;
+static int sCurrentCount = N_MENU;
+static bool sDrilled = false;
+
+static void buildGrid(lv_obj_t* parent, const MenuEntry* entries, int count);
+
+static void showHeader(const char* titleTxt, bool withBack, const char* chip) {
+    if (!sRootHead) return;
+    lv_obj_clean(sRootHead);
+
+    // wordmark
+    lv_obj_t* t = label(sRootHead, F.title, cText(), titleTxt);
+    lv_obj_set_style_text_letter_space(t, 3, 0);
+    lv_obj_set_pos(t, M_HEAD, 22);
+
+    // orange field-ops chip (top right)
+    if (chip) {
+        lv_obj_t* pill = ui::pill(sRootHead, chip, lv_color_hex(FIELD_ORANGE));
+        lv_obj_align(pill, LV_ALIGN_TOP_RIGHT, -M_HEAD + 24, 8);
     }
-    nav::go(a.page);
+
+    // back chevron when drilled in
+    if (withBack) {
+        lv_obj_t* back = iconButton(sRootHead, 40, ICO_ARROW_BACK, cSurf2(), cText());
+        lv_obj_set_pos(back, M_HEAD, 22);
+        pressable(back);
+        lv_obj_add_event_cb(back, [](lv_event_t*) {
+            haptic(HAPTIC_TICK);
+            sDrilled = false;
+            sCurrent = APPS;
+            sCurrentCount = N_MENU;
+            buildGrid(sRootView, sCurrent, sCurrentCount);
+            showHeader("MENU", false, "FIELD OPS");
+            nav::markDirty(nav::PG_LAUNCHER);
+        }, LV_EVENT_CLICKED, NULL);
+    }
 }
 
-void buildLauncher(lv_obj_t* scr) {
-    lv_obj_t* p = pageRoot(scr);
-    title(p, "APPS");
+static void buildGrid(lv_obj_t* parent, const MenuEntry* entries, int count) {
+    if (!parent) return;
+    lv_obj_clean(parent);
 
-    // Fixed viewport below the title; the tall grid inside it is moved by the
-    // navigator's composited scroller (no LVGL scrolling, no per-frame redraw).
-    lv_obj_t* view = box(p, SCR_W, SCR_H - CONTENT_Y);
-    lv_obj_set_pos(view, 0, CONTENT_Y);
-    lv_obj_remove_flag(view, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_flex_flow(parent, LV_FLEX_FLOW_ROW_WRAP);
+    lv_obj_set_flex_align(parent, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_style_pad_row(parent, 16, 0);
+    lv_obj_set_style_pad_hor(parent, 10, 0);
+    lv_obj_set_style_pad_top(parent, 6, 0);
+    lv_obj_set_style_pad_bottom(parent, 64, 0);
 
-    lv_obj_t* grid = box(view, SCR_W, LV_SIZE_CONTENT);
-    lv_obj_set_pos(grid, 0, 0);
-    lv_obj_remove_flag(grid, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_flex_flow(grid, LV_FLEX_FLOW_ROW_WRAP);
-    lv_obj_set_flex_align(grid, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_style_pad_row(grid, 16, 0);
-    lv_obj_set_style_pad_hor(grid, 10, 0);
-    lv_obj_set_style_pad_top(grid, 6, 0);
-    lv_obj_set_style_pad_bottom(grid, 64, 0);
-
-    for (int i = 0; i < N_APPS; i++) {
-        const AppEntry& a = APPS[i];
-        lv_obj_t* cell = box(grid, 120, 120);             // uniform tile
+    for (int i = 0; i < count; i++) {
+        const MenuEntry& a = entries[i];
+        lv_obj_t* cell = box(parent, 120, 120);
         pressable(cell);
-        lv_obj_add_event_cb(cell, onApp, LV_EVENT_CLICKED, (void*)(intptr_t)i);
 
+        // teal mark tile (square) with pale-blue glyph
         lv_obj_t* disc = box(cell, 84, 84);
         lv_obj_remove_flag(disc, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_align(disc, LV_ALIGN_TOP_MID, 0, 0);
-        lv_obj_set_style_radius(disc, LV_RADIUS_CIRCLE, 0);
+        lv_obj_set_style_radius(disc, 18, 0);            // slight rounding
         lv_obj_set_style_bg_opa(disc, LV_OPA_COVER, 0);
-        lv_obj_set_style_bg_color(disc, lv_color_hex(a.color), 0);
-        lv_obj_t* ic = label(disc, F.icoL, lv_color_hex(0xA8C0C8), a.icon);
+        lv_obj_set_style_bg_color(disc, lv_color_hex(MARK_TEAL), 0);
+        lv_obj_t* ic = label(disc, F.icoL, lv_color_hex(MARK_INK), a.icon);
         lv_obj_center(ic);
 
         lv_obj_t* nm = label(cell, F.small, cText(), a.name);
@@ -87,14 +131,64 @@ void buildLauncher(lv_obj_t* scr) {
         lv_obj_set_style_text_align(nm, LV_TEXT_ALIGN_CENTER, 0);
         lv_label_set_long_mode(nm, LV_LABEL_LONG_DOT);
         lv_obj_align(nm, LV_ALIGN_BOTTOM_MID, 0, 0);
+
+        lv_obj_add_event_cb(cell, [](lv_event_t* e) {
+            int idx = (int)(intptr_t)lv_event_get_user_data(e);
+            if (idx < 0 || idx >= sCurrentCount) return;
+            const MenuEntry& a = sCurrent[idx];
+            haptic(HAPTIC_TICK);
+            if (a.kind == K_CAT && a.childCount > 0) {
+                sDrilled = true;
+                sCurrent = a.children;
+                sCurrentCount = a.childCount;
+                buildGrid(sRootView, sCurrent, sCurrentCount);
+                showHeader(a.name, true, "FIELD OPS");
+                nav::markDirty(nav::PG_LAUNCHER);
+                return;
+            }
+            if (a.kind == K_APP && a.page != nav::PG_COUNT) {
+                if (nav::isCarousel(a.page) || a.page == nav::PG_NOTIFS) {
+                    nav::go(a.page);
+                } else {
+                    nav::openApp(a.page);
+                }
+            }
+        }, LV_EVENT_CLICKED, (void*)(intptr_t)i);
     }
+}
+
+void buildLauncher(lv_obj_t* scr) {
+    lv_obj_t* p = pageRoot(scr);
+
+    // header area (over the composited scroller, not scrolled)
+    sRootHead = box(p, SCR_W, CONTENT_Y);
+    lv_obj_set_pos(sRootHead, 0, 0);
+    lv_obj_remove_flag(sRootHead, LV_OBJ_FLAG_SCROLLABLE);
+
+    // fixed viewport below the header; the tall grid is moved by the navigator.
+    sRootView = box(p, SCR_W, SCR_H - CONTENT_Y);
+    lv_obj_set_pos(sRootView, 0, CONTENT_Y);
+    lv_obj_remove_flag(sRootView, LV_OBJ_FLAG_SCROLLABLE);
+
+    sCurrent = APPS;
+    sCurrentCount = N_MENU;
+    sDrilled = false;
+
+    buildGrid(sRootView, sCurrent, sCurrentCount);
+    showHeader("MENU", false, "FIELD OPS");
+    // replicate the title() underline (orange accent) under the wordmark
+    lv_obj_t* u = box(sRootHead, 28, 4);
+    lv_obj_set_style_radius(u, 2, 0);
+    lv_obj_set_style_bg_opa(u, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(u, lv_color_hex(FIELD_ORANGE), 0);
+    lv_obj_set_pos(u, M_HEAD, 66);
 
     nav::PageDef d;
     d.root = p;
     d.refreshMs = 0xFFFF;
-    d.ttlMs = 0;                 // static content
-    d.scrollView = view;
-    d.scrollContent = grid;
+    d.ttlMs = 0;
+    d.scrollView = sRootView;
+    d.scrollContent = sRootView;   // grid is the whole content
     nav::registerPage(nav::PG_LAUNCHER, d);
 }
 
