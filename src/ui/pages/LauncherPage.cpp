@@ -62,6 +62,7 @@ static const int N_MENU = sizeof(APPS) / sizeof(APPS[0]);
 // --- simple drill-in stack (one level; enough for the reference) ---
 static lv_obj_t* sRootHead = nullptr;
 static lv_obj_t* sRootView = nullptr;
+static lv_obj_t* sRootGrid = nullptr;   // tall content child the navigator scrolls
 static const MenuEntry* sCurrent = APPS;
 static int sCurrentCount = N_MENU;
 static bool sDrilled = false;
@@ -93,7 +94,7 @@ static void showHeader(const char* titleTxt, bool withBack, const char* chip) {
             sDrilled = false;
             sCurrent = APPS;
             sCurrentCount = N_MENU;
-            buildGrid(sRootView, sCurrent, sCurrentCount);
+            buildGrid(sRootGrid, sCurrent, sCurrentCount);
             showHeader("MENU", false, "FIELD OPS");
             nav::markDirty(nav::PG_LAUNCHER);
         }, LV_EVENT_CLICKED, NULL);
@@ -141,7 +142,7 @@ static void buildGrid(lv_obj_t* parent, const MenuEntry* entries, int count) {
                 sDrilled = true;
                 sCurrent = a.children;
                 sCurrentCount = a.childCount;
-                buildGrid(sRootView, sCurrent, sCurrentCount);
+                buildGrid(sRootGrid, sCurrent, sCurrentCount);
                 showHeader(a.name, true, "FIELD OPS");
                 nav::markDirty(nav::PG_LAUNCHER);
                 return;
@@ -170,11 +171,17 @@ void buildLauncher(lv_obj_t* scr) {
     lv_obj_set_pos(sRootView, 0, CONTENT_Y);
     lv_obj_remove_flag(sRootView, LV_OBJ_FLAG_SCROLLABLE);
 
+    // Tall content child the navigator moves (y = -offset); height grows with
+    // the grid so maxOff = contentHeight - viewportHeight > 0 and it scrolls.
+    sRootGrid = box(sRootView, SCR_W, LV_SIZE_CONTENT);
+    lv_obj_set_pos(sRootGrid, 0, 0);
+    lv_obj_remove_flag(sRootGrid, LV_OBJ_FLAG_SCROLLABLE);
+
     sCurrent = APPS;
     sCurrentCount = N_MENU;
     sDrilled = false;
 
-    buildGrid(sRootView, sCurrent, sCurrentCount);
+    buildGrid(sRootGrid, sCurrent, sCurrentCount);
     showHeader("MENU", false, "FIELD OPS");
     // replicate the title() underline (orange accent) under the wordmark
     lv_obj_t* u = box(sRootHead, 28, 4);
@@ -188,7 +195,7 @@ void buildLauncher(lv_obj_t* scr) {
     d.refreshMs = 0xFFFF;
     d.ttlMs = 0;
     d.scrollView = sRootView;
-    d.scrollContent = sRootView;   // grid is the whole content
+    d.scrollContent = sRootGrid;   // tall grid moves inside the fixed viewport
     nav::registerPage(nav::PG_LAUNCHER, d);
 }
 
