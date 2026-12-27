@@ -27,17 +27,34 @@ file (where things stand). Updated on every handoff — newest entry on top.
 - `cd87dcb` — `BUILD.md` added (canonical build/flash/screenshot runbook);
   `platformio.ini` `upload_speed` pinned to 115200.
 
-**Needs Hermes (flash + verify):**
-- Flash `29348b2` and confirm the top-level menu scrolls to Settings / Power /
-  Tools / Recon / Orca with no tearing. Proof:
-  `python tools/watchctl.py shot menu.png --page launcher` then drag + re-shot.
+**Verified on-device** (Hermes flashed `f8bd9e7`, Jack confirmed 2026-12-27):
+the launcher scrolls to Settings / Power / Tools / Recon / Orca, no tearing.
 
-**Next / backlog (design + build, Claude):**
-- Calculator layout fix (keypad misalignment) — currently excluded from build
-  via `build_src_filter` in `platformio.ini`.
-- Remove AI-Limits + Games from the carousel/launcher (also excluded in
-  `build_src_filter` right now).
-- Monarch skin / look-and-feel pass (see design doc).
+**Active — ToolsPage + look-and-feel (Claude owns the code; Hermes flashes):**
+- ToolsPage visual redesign. Jack: "the tools menu looks like shit." Goal: the
+  Monarch field-instrument look on every page — dark eggshell-blue bg
+  (`0x2A3B4D`), light text (`0xA8C0C8`), burnt-orange accent; no white, black,
+  or plain surfaces. Ship as incremental pushes; Hermes flashes + screenshots
+  each (`python tools/watchctl.py shot tools.png --page app_tools`) so it's
+  iterated against the real screen.
+- **Accent colour — do NOT "fix 0xC2A5 → RGB888" naively.**
+  `THEME_MONARCH_ORANGE = 0xC2A5` (Config.h) is a valid **RGB565** value, stored
+  as a ushort and decoded by `accent()` via `colorFrom565()` → the correct burnt
+  orange. A blind rewrite to an 888 literal breaks it. The real issue is dual
+  representation: that 565 constant vs RGB888 literals in pages (e.g.
+  LauncherPage `FIELD_ORANGE = 0xC2552A`). Unify to one canonical accent in the
+  design pass. (Claude owns this; Hermes: leave the accent alone.)
+
+**Backlog (Claude):**
+- Calculator layout fix (keypad misalignment) — excluded from build via
+  `build_src_filter` in `platformio.ini`.
+- Remove AI-Limits + Games from the carousel/launcher — also excluded in
+  `build_src_filter`.
+- ORCA voice: Grok/Spock reference skeleton (`monarch_voice_skeleton.ino` — WS +
+  I2S PCM16 to `wss://api.x.ai/v1/realtime`, Bearer key from NVS) received and
+  parked in the claude mailbox. Review + adapt (pins vs LilyGoLib, PDM+I2S
+  coexistence under the AXP/I2C lock, VAD, tool dispatch) at the voice phase —
+  after the core gift UX is solid, not before.
 
 **Full design history / rationale:** living design doc —
 https://claude.ai/code/artifact/6db67e23-430a-4fbd-8316-69aaafe440ff
