@@ -32,6 +32,7 @@ static const AppEntry APPS[] = {
     {"Calibration",  ICO_TUNE,              0x00FFFF, nav::PG_APP_CALIB,     0},
     {"Power",       ICO_POWER_SETTINGS_NEW,0xFF453A, nav::PG_APP_POWER,     0},
     {"Tools",        ICO_BOLT,              0xC2A5A5, nav::PG_APP_TOOLS,     0},
+    {"Deauth",       ICO_LOCAL_FIRE_DEPARTMENT,0xFF453A, nav::PG_APP_DEAUTH, 0},
 };
 static const int N_APPS = sizeof(APPS) / sizeof(APPS[0]);
 

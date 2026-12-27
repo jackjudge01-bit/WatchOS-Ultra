@@ -21,6 +21,7 @@ void buildSettings(lv_obj_t* scr);
 void buildAppMedia(lv_obj_t* scr);
 void buildCalib(lv_obj_t* scr);
 void buildTools(lv_obj_t* scr);           // Monarch field-op tool suite
+void buildDeauth(lv_obj_t* scr);          // Field-Op: targeted deauth + blackout app
 
 // watch face helpers used by the engine and the face picker
 void faceNext();
