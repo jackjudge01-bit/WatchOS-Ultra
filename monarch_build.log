@@ -1,0 +1,126 @@
+Processing twatch-ultra (platform: https://github.com/pioarduino/platform-espressif32/releases/download/55.03.30/platform-espressif32.zip; board: lilygo-t-watch-ultra; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/lilygo-t-watch-ultra.html
+PLATFORM: Espressif 32 (55.3.30) > LilyGo T-Watch Ultra
+HARDWARE: ESP32S3 240MHz, 320KB RAM, 3MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-builtin, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - contrib-piohome @ 3.4.4 
+ - framework-arduinoespressif32 @ 3.3.0 
+ - framework-arduinoespressif32-libs @ 5.5.0+sha.b66b5448e0 
+ - tool-esptoolpy @ 5.0.1 
+ - tool-mklittlefs @ 3.2.0 
+ - toolchain-xtensa-esp-elf @ 14.2.0+20241119
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 50 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- lvgl @ 9.4.0
+|-- RadioLib @ 7.4.0
+|-- XPowersLib @ 0.3.3
+|-- SensorLib @ 0.3.3
+|-- NimBLE-Arduino @ 2.5.2
+|-- Preferences @ 3.3.0
+|-- LilyGoLib @ 0.1.0-watchos.1
+|-- Update @ 3.3.0
+|-- SD @ 3.3.0
+|-- Wire @ 3.3.0
+|-- DNSServer @ 3.3.0
+|-- WebServer @ 3.3.0
+|-- WiFi @ 3.3.0
+Building in release mode
+Compiling .pio/build/twatch-ultra/src/DisplayEngine.cpp.o
+In file included from include/Config.h:2,
+                 from include/DisplayEngine.h:2,
+                 from src/DisplayEngine.cpp:4:
+/home/jack/.platformio/packages/framework-arduinoespressif32@src-2b56743452c7e134a5423bb71b8dc878/cores/esp32/Arduino.h:147:9: warning: "digitalPinToInterrupt" redefined
+  147 | #define digitalPinToInterrupt(p)   ((((uint8_t)digitalPinToGPIONumber(p)) < NUM_DIGITAL_PINS) ? (p) : NOT_AN_INTERRUPT)
+      |         ^~~~~~~~~~~~~~~~~~~~~
+In file included from /home/jack/.platformio/packages/framework-arduinoespressif32@src-2b56743452c7e134a5423bb71b8dc878/cores/esp32/Arduino.h:43:
+/home/jack/.platformio/packages/framework-arduinoespressif32@src-2b56743452c7e134a5423bb71b8dc878/variants/lilygo_twatch_ultra/pins_arduino.h:7:9: note: this is the location of the previous definition
+    7 | #define digitalPinToInterrupt(p) (((p) < 48) ? (p) : -1)
+      |         ^~~~~~~~~~~~~~~~~~~~~
+Compiling .pio/build/twatch-ultra/src/ui/pages/FacePage.cpp.o
+In file included from include/ui/UiKit.h:13,
+                 from src/ui/pages/FacePage.cpp:22:
+/home/jack/.platformio/packages/framework-arduinoespressif32@src-2b56743452c7e134a5423bb71b8dc878/cores/esp32/Arduino.h:147:9: warning: "digitalPinToInterrupt" redefined
+  147 | #define digitalPinToInterrupt(p)   ((((uint8_t)digitalPinToGPIONumber(p)) < NUM_DIGITAL_PINS) ? (p) : NOT_AN_INTERRUPT)
+      |         ^~~~~~~~~~~~~~~~~~~~~
+In file included from /home/jack/.platformio/packages/framework-arduinoespressif32@src-2b56743452c7e134a5423bb71b8dc878/cores/esp32/Arduino.h:43:
+/home/jack/.platformio/packages/framework-arduinoespressif32@src-2b56743452c7e134a5423bb71b8dc878/variants/lilygo_twatch_ultra/pins_arduino.h:7:9: note: this is the location of the previous definition
+    7 | #define digitalPinToInterrupt(p) (((p) < 48) ? (p) : -1)
+      |         ^~~~~~~~~~~~~~~~~~~~~
+In file included from lib/LilyGoLib/src/LilyGoWatchUltra.h:33,
+                 from lib/LilyGoLib/src/LilyGoLib.h:39,
+                 from include/MotionHaptic.h:3,
+                 from include/ui/UiKit.h:15,
+                 from src/DisplayEngine.cpp:5:
+lib/LilyGoLib/src/LilyGoDispInterface.h: In constructor 'LilyGoDispQSPI::LilyGoDispQSPI(const disp_cmd_t*, uint16_t, uint16_t, uint16_t)':
+lib/LilyGoLib/src/LilyGoDispInterface.h:163:14: warning: 'LilyGoDispQSPI::_disp_init_cmd_len' will be initialized after [-Wreorder]
+  163 |     uint16_t _disp_init_cmd_len;
+      |              ^~~~~~~~~~~~~~~~~~
+lib/LilyGoLib/src/LilyGoDispInterface.h:149:14: warning:   'uint16_t LilyGoDispQSPI::width' [-Wreorder]
+  149 |     uint16_t width, height;
+      |              ^~~~~
+lib/LilyGoLib/src/LilyGoDispInterface.h:112:5: warning:   when initialized here [-Wreorder]
+  112 |     LilyGoDispQSPI(const  disp_cmd_t *init_list, uint16_t init_len, uint16_t width, uint16_t height) :
+      |     ^~~~~~~~~~~~~~
+In file included from lib/LilyGoLib/src/LilyGoWatchUltra.h:34:
+lib/LilyGoLib/src/LilyGoEventManage.h: In member function 'void LilyGoEventManage::sendEvent(DeviceEvent_t, void*)':
+lib/LilyGoLib/src/LilyGoEventManage.h:161:26: warning: suggest parentheses around '&&' within '||' [-Wparentheses]
+  161 |             if (entry.cb && entry.event == event || entry.event == ALL_EVENT_MAX) {
+      |                 ~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+In file included from lib/LilyGoLib/src/LilyGoWatchUltra.h:33,
+                 from lib/LilyGoLib/src/LilyGoLib.h:39,
+                 from include/MotionHaptic.h:3,
+                 from include/ui/UiKit.h:15:
+lib/LilyGoLib/src/LilyGoDispInterface.h: In constructor 'LilyGoDispQSPI::LilyGoDispQSPI(const disp_cmd_t*, uint16_t, uint16_t, uint16_t)':
+lib/LilyGoLib/src/LilyGoDispInterface.h:163:14: warning: 'LilyGoDispQSPI::_disp_init_cmd_len' will be initialized after [-Wreorder]
+  163 |     uint16_t _disp_init_cmd_len;
+      |              ^~~~~~~~~~~~~~~~~~
+lib/LilyGoLib/src/LilyGoDispInterface.h:149:14: warning:   'uint16_t LilyGoDispQSPI::width' [-Wreorder]
+  149 |     uint16_t width, height;
+      |              ^~~~~
+lib/LilyGoLib/src/LilyGoDispInterface.h:112:5: warning:   when initialized here [-Wreorder]
+  112 |     LilyGoDispQSPI(const  disp_cmd_t *init_list, uint16_t init_len, uint16_t width, uint16_t height) :
+      |     ^~~~~~~~~~~~~~
+lib/LilyGoLib/src/LilyGoWatchUltra.h: At global scope:
+lib/LilyGoLib/src/LilyGoWatchUltra.h:56:16: warning: 'BATTER_PARAMS' defined but not used [-Wunused-variable]
+   56 | static uint8_t BATTER_PARAMS[] = {
+      |                ^~~~~~~~~~~~~
+In file included from lib/LilyGoLib/src/LilyGoWatchUltra.h:34:
+lib/LilyGoLib/src/LilyGoEventManage.h: In member function 'void LilyGoEventManage::sendEvent(DeviceEvent_t, void*)':
+lib/LilyGoLib/src/LilyGoEventManage.h:161:26: warning: suggest parentheses around '&&' within '||' [-Wparentheses]
+  161 |             if (entry.cb && entry.event == event || entry.event == ALL_EVENT_MAX) {
+      |                 ~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+lib/LilyGoLib/src/LilyGoWatchUltra.h: At global scope:
+lib/LilyGoLib/src/LilyGoWatchUltra.h:56:16: warning: 'BATTER_PARAMS' defined but not used [-Wunused-variable]
+   56 | static uint8_t BATTER_PARAMS[] = {
+      |                ^~~~~~~~~~~~~
+Linking .pio/build/twatch-ultra/firmware.elf
+/home/jack/.platformio/packages/toolchain-xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/14.2.0/../../../../xtensa-esp-elf/bin/ld: warning: libc_a-iswspace_l.o: missing .note.GNU-stack section implies executable stack
+/home/jack/.platformio/packages/toolchain-xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/14.2.0/../../../../xtensa-esp-elf/bin/ld: NOTE: This behaviour is deprecated and will be removed in a future version of the linker
+                                                                                
+ Usage: python -m esp_idf_size [OPTIONS] MAP_FILE                               
+                                                                                
+ Try 'python -m esp_idf_size -h' for help                                       
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such option: --ng                                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                                                                
+Warning: esp-idf-size exited with code 2
+Retrieving maximum program size .pio/build/twatch-ultra/firmware.elf
+Checking size .pio/build/twatch-ultra/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [====      ]  38.0% (used 124460 bytes from 327680 bytes)
+Flash: [========  ]  80.3% (used 2526619 bytes from 3145728 bytes)
+Building .pio/build/twatch-ultra/firmware.bin with action:
+  $OBJCOPY --chip esp32s3 elf2image --flash-mode ${__get_board_flash_mode(__env__)} --flash-freq ${__get_board_f_image(__env__)} --flash-size 16MB --elf-sha256-offset 0xb0 -o $TARGET $SOURCES
+Building .pio/build/twatch-ultra/firmware.bin
+esptool v5.0.1
+Creating ESP32S3 image...
+Merged 3 ELF sections.
+Successfully created ESP32S3 image.
+========================= [SUCCESS] Took 20.98 seconds =========================

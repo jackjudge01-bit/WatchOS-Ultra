@@ -1,0 +1,59 @@
+{
+  "name": "LilyGoLib",
+  "version": "0.1.0-watchos.1",
+  "description": "LilyGo Arduino library (WatchOS Ultra fork: async QSPI push, 10 ms LVGL refresh, flush instrumentation)",
+  "keywords": "lilygo,t-watch,t-lora-pager",
+  "authors": [
+    {
+      "name": "LewisHe",
+      "url": "https://github.com/lewisxhe",
+      "maintainer": true
+    },
+    {
+      "name": "Xinyuan-LilyGO",
+      "url": "https://github.com/Xinyuan-LilyGO"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Xinyuan-LilyGO/LilyGoLib.git"
+  },
+  "homepage": "https://github.com/Xinyuan-LilyGO",
+  "export": {
+    "include": [
+      "LICENSE",
+      "library.json",
+      "library.properties",
+      "README.md",
+      "keywords.txt",
+      "src/*",
+      "examples/*"
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "RadioLib",
+      "version": "7.4.0"
+    },
+    {
+      "name": "lvgl",
+      "version": "9.4.0"
+    },
+    {
+      "name": "XPowersLib",
+      "version": "0.3.3"
+    },
+    {
+      "name": "SensorLib",
+      "version": "0.3.3"
+    }
+  ],
+  "examples": [
+    "examples/*/*.ino"
+  ],
+  "frameworks": [
+    "arduino"
+  ],
+  "platforms": "esp32",
+  "headers": "LilyGoLib.h"
+}
