@@ -143,6 +143,23 @@ static void onTool(lv_event_t* e) {
     dispatch(t.tool, t.args);
 }
 
+// ---- category grouping -----------------------------------------------------
+// Section title for a tool, keyed on its command prefix. Returns a stable
+// literal pointer so callers can detect a section change by pointer identity.
+static const char* toolSection(const char* tool) {
+    if (!strncmp(tool, "wifi.", 5))     return "WIFI";
+    if (!strncmp(tool, "lan.", 4))      return "LAN / NETWORK";
+    if (!strncmp(tool, "ble.", 4))      return "BLUETOOTH LE";
+    if (!strncmp(tool, "lora.", 5))     return "LORA / SUB-GHZ";
+    if (!strncmp(tool, "gps.", 4))      return "GPS";
+    if (!strncmp(tool, "nfc.", 4))      return "NFC";
+    if (!strncmp(tool, "audio.", 6))    return "AUDIO";
+    if (!strncmp(tool, "usb.", 4))      return "USB";
+    if (!strncmp(tool, "field_op.", 9)) return "FIELD-OP GATE";
+    if (!strncmp(tool, "system.", 7))   return "SYSTEM";
+    return "OTHER";
+}
+
 // ---- build the page -------------------------------------------------------
 void buildTools(lv_obj_t* scr) {
     lv_obj_t* p = pageRoot(scr);
@@ -164,10 +181,34 @@ void buildTools(lv_obj_t* scr) {
     lv_obj_set_style_pad_top(grid, 4, 0);
     lv_obj_set_style_pad_bottom(grid, 8, 0);
 
+    const char* lastSection = nullptr;
     for (int i = 0; i < N_TOOLS; i++) {
         const ToolEntry& t = TOOLS[i];
+
+        // Full-width section header whenever the category changes. lv_pct(100)
+        // forces its own row in the ROW_WRAP flow so the buttons group beneath.
+        const char* section = toolSection(t.tool);
+        if (section != lastSection) {
+            lv_obj_t* hdr = sectionHeader(grid, -1, section);
+            lv_obj_set_width(hdr, lv_pct(100));
+            lv_obj_set_style_text_color(hdr, cText2(), 0);
+            lv_obj_set_style_text_letter_space(hdr, 2, 0);
+            lv_obj_set_style_margin_top(hdr, lastSection ? 14 : 0, 0);
+            lv_obj_set_style_margin_bottom(hdr, 2, 0);
+            lastSection = section;
+        }
+
         lv_obj_t* btn = secondaryButton(grid, BTN_W / 2 - GAP, BTN_H, t.icon, t.name);
         pressable(btn);
+
+        // Field-op (aggressive / X-class) tools: accent border so the gated
+        // set is visible at a glance. Follows the user accent via accReg.
+        if (t.fieldOp) {
+            lv_obj_set_style_border_width(btn, 2, 0);
+            lv_obj_set_style_border_color(btn, accent(), 0);
+            accReg(btn, ACC_BORDER);
+        }
+
         lv_obj_add_event_cb(btn, onTool, LV_EVENT_CLICKED, (void*)(intptr_t)i);
     }
 
