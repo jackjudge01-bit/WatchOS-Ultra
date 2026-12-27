@@ -30,6 +30,22 @@ file (where things stand). Updated on every handoff — newest entry on top.
 **Verified on-device** (Hermes flashed `f8bd9e7`, Jack confirmed 2026-12-27):
 the launcher scrolls to Settings / Power / Tools / Recon / Orca, no tearing.
 
+**On-device — ToolsPage push 1 (`7e5304e`, Hermes flashed 2026-12-27):**
+compiled clean (Flash 89.6%, RAM 40.4%). Category headers (WIFI / LAN / BLE /
+LORA / GPS / NFC / AUDIO / USB / SYSTEM / FIELD-OP GATE) group the 49 tools with
+accent borders on field-op tools, present on-screen (Jack visual check). Open
+issues reported, for the next design pass (Claude):
+- Layout: top-right corner clipped, top-left cramped. `RESULT_H=200` leaves only
+  a ~212px view (`SCR_H - CONTENT_Y - RESULT_H - GAP`); result card at `CW=366`/
+  `M=22` may clip the right edge; title (`M_HEAD`) vs content (`M`) may misalign.
+- Performance: UI very slow — ~60 LVGL objects (49 buttons + 10 headers) in a
+  flex-wrap grid inside a 212px scroll viewport; watch crashed (USB disconnect,
+  possible OOM / render overload). Jack: "it looks bad."
+- Tooling: `watchctl.py` screenshot blocked — USB-CDC serial command handler not
+  responding (`goto`, `shot`, raw `S` all time out) though firmware runs (GPS
+  telemetry flows). No automated screenshots until the serial console is fixed;
+  iterate against Jack's direct visual checks meanwhile.
+
 **Active — ToolsPage + look-and-feel (Claude owns the code; Hermes flashes):**
 - ToolsPage visual redesign. Jack: "the tools menu looks like shit." Goal: the
   Monarch field-instrument look on every page — dark eggshell-blue bg
