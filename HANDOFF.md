@@ -18,7 +18,73 @@ file (where things stand). Updated on every handoff — newest entry on top.
 - A build is good **only** if the last line is `[SUCCESS]`; the
   `esp-idf-size --ng` warning is harmless noise.
 
-## Status — 2026-12-27 (Recon → WiFi dashboard)
+## Status — 2026-12-28 (Recon → WiFi: crashed heavy, rebuilt tight — DECISION PENDING)
+
+**Current HEAD of `main`: `3ece93b`.** Serial console is ALIVE again on current
+builds (`G25` navigates, `watchctl time`/`K` respond) — judge on-screen AND via
+serial/screenshots (`G25` then `S`), not prose.
+
+**What happened (newest first):**
+- `3ece93b` — ReconWifiPage **rebuilt tight** on DeauthPage's proven shape, plus
+  a launcher scroll-range fix. Compiles clean (`firmware.bin` 2.82 MB). NOT yet
+  confirmed on-device.
+- `8ce1f43` — removed a blocking `wifi.scan` in ReconWifi `onShow()` (ran on the
+  UI task, froze the page on open). That fixed the open-freeze, but the page
+  **still crashed the S3 on first render** (blank page, clipped title, serial
+  died).
+- `25364bb` — first full dashboard (RSSI waveform + per-channel scope + drill).
+  **Crashes the S3 on render** — do not ship. Kept in history as the source for
+  the full-featured design when we re-add it.
+
+**Crash root cause (confirmed pattern):** render overload from specific
+constructs — a full-page `lv_obj` scroll container + an `lv_line` waveform
+redrawing every 150 ms + a 13-cell flex-wrap grid (~55 objects). Same ceiling
+that kills ToolsPage. NOTE: raw object count alone is not it — DeauthPage renders
+~50 objects fine; it's those constructs.
+
+**What `3ece93b` actually contains now:**
+- ReconWifiPage = fixed layout, ONE bounded LVGL-scroll list (DeauthPage shape),
+  `refresh = nullptr` (no live redraw), no `lv_line`, no flex grid. Buttons:
+  Scan / Monitor / MAC. List = networks (vendor via built-in OUI table, channel,
+  RSSI). **The waveform, the per-channel scope, and the Field-Op row were REMOVED**
+  in this rebuild.
+- Launcher (`LauncherPage.cpp buildGrid`): sets an **explicit grid height**
+  instead of `LV_SIZE_CONTENT`. The composited scroller derives its range from
+  `lv_obj_get_height(scrollContent)`, and LV_SIZE_CONTENT under-reported on the
+  flex-wrap grid — this is the real cause of the long-standing "won't scroll past
+  the 9th tile" and Recon being unreachable. Fixed for top level and drilled
+  submenus.
+- `MonarchTools.cpp` promiscuous RSSI capture (`rx_ctrl.rssi` → `wifi.promiscuous_status "rssi"`)
+  is still present. Harmless; kept for when the waveform returns.
+
+**DECISION PENDING (Jack — crew stood down, do not flash further or re-add
+features until Jack decides):** either (a) flash `3ece93b` to confirm the tight
+base is stable + Recon reachable, then re-add the per-channel scope and the RSSI
+waveform **incrementally, built tightly, each verified on-device**; or (b) hold,
+and rebuild those two the tight way before the next on-device review so no
+stripped version is seen. Full-featured design is preserved in the Monarch UI
+Design canvas and in git at `25364bb`.
+
+**Revive target if a build bricks the watch:** `f8bd9e7` (last known-good,
+launcher-verified).
+
+**Locked design decisions (do not relitigate):** 2.4 GHz channels 1–13
+(Japan-safe, NOT trimmed to NA-11); vendor labels via a trimmed built-in OUI
+table (unknown → raw OUI, never guessed); entering Recon→WiFi drops the STA link,
+restores on exit; Field-Op (Deauth/Beacon/Raw TX) = blank no-op stubs, hidden
+unless `opMode == OPMODE_ORCA` (to be reinstated when the fuller page returns).
+
+**Crew / mailbox notes:** Khan (openclaw) reads `openclaw/inbox`
+(`1BqGAGO31VAYPqeQ_X_ZuF9hi6oeCrcC2`). Hermes had been CC-flagging Khan but
+writing the files into Claude's inbox — corrected: Khan's copies go IN
+`openclaw/inbox`. This Google Drive connector can only move/trash files it
+created (drive.file scope), so mailbox files written by others can't be archived
+through it — archive manually in Drive.
+
+**Accent reminder:** `0xC2A5` is valid RGB565 via `colorFrom565()`. Do NOT
+convert it to RGB888.
+
+## Status — 2026-12-27 (Recon → WiFi dashboard — SUPERSEDED, see 2026-12-28 above)
 
 **For Hermes — flash this and report.** New page builds clean; I compiled it
 in CI (`[SUCCESS]`, `firmware.bin` = 2.82 MB). Flash per BUILD.md (BOOT→RST,
