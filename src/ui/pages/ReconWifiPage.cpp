@@ -1,17 +1,15 @@
 // ============================================================================
-//  Monarch Recon → WiFi  (v1.1: tight + crash-safe + per-channel scope)
+//  Monarch Recon → WiFi  (v1: tight + crash-safe)
 //
 //  Deliberately modelled on DeauthPage, which renders reliably on this unit:
 //  fixed layout, ONE bounded LVGL-scrollable list, no live-redraw, no lv_line,
-//  no full-page flex-wrap grid, no full-page scroll container. Those were what
-//  crashed the S3 in the first cut. The sexy waveform is still REMOVED (will be
-//  layered back last, only after this scope is verified on-device).
+//  no flex-wrap grid, no full-page scroll container. Those were what crashed
+//  the S3 in the first cut. The sexy waveform + per-channel scope will be layered
+//  back on top of this stable base, one at a time, each verified on-device.
 //
-//  v1.1 adds: a 13-bar per-channel scope (ch 1–13). Small + fixed (one row,
-//  no wrap), ~15 LVGL objects, each bar a passive box — safe. Tap a channel to
-//  filter the network list to that channel (drill). Bars show relative RSSI.
-//
-//  Passive recon only. No transmit. Entering drops the STA link; leaving restores.
+//  Passive recon only: Scan (wifi.scan), Monitor toggle (promiscuous sniff on
+//  the busiest channel), MAC randomize. Results: networks with vendor (OUI),
+//  channel and RSSI. No transmit. Entering drops the STA link; leaving restores.
 // ============================================================================
 #include "ui/Pages.h"
 #include "ui/UiKit.h"
@@ -23,12 +21,6 @@
 using namespace ui;
 
 namespace pages {
-
-// per-channel scope state (visible to buildReconWifi below)
-static int  sFilterCh = 0;                 // 0 = all channels, else 1..13
-static int  sChCount[14] = {0};            // index 1..13
-static lv_obj_t* sChBars[14] = {nullptr};  // index 1..13
-
 namespace {
 
 constexpr int MAX_APS = 12;          // matches the proven DeauthPage ceiling
@@ -123,37 +115,16 @@ static void parseScan(const char* j) {
         if (!close) break;
         p = close + 1;
     }
-    // per-channel tallies (for the scope bars)
-    for (int i = 1; i <= 13; i++) sChCount[i] = 0;
-    for (int i = 0; i < sApCount; i++) sChCount[sAps[i].ch]++;
-}
-
-static void updateScopeBars() {
-    // max networks on any channel across 1..13
-    int mx = 1;
-    for (int i = 1; i <= 13; i++) if (sChCount[i] > mx) mx = sChCount[i];
-    for (int ch = 1; ch <= 13; ch++) {
-        lv_obj_t* bar = sChBars[ch];
-        if (!bar) continue;
-        int h = 2 + (int)((long)sChCount[ch] * 26 / mx);   // 2..28px
-        lv_obj_set_height(bar, h);
-        bool sel = (sFilterCh == ch);
-        setBgColorIf(bar, sel ? cWarn() : (sChCount[ch] ? cInfo() : cStroke()));
-        setBgOpaIf(bar, sel ? LV_OPA_COVER : (sChCount[ch] ? LV_OPA_70 : LV_OPA_40));
-    }
 }
 
 static void refreshList() {
     if (!sList) return;
     lv_obj_clean(sList);
     char b[48];
-    if (sFilterCh) snprintf(b, sizeof(b), "CH %d · %d networks", sFilterCh, sChCount[sFilterCh]);
-    else snprintf(b, sizeof(b), "%d networks", sApCount);
+    snprintf(b, sizeof(b), "%d networks", sApCount);
     if (sCountLbl) setText(sCountLbl, b);
-    int shown = 0;
     for (int i = 0; i < sApCount; i++) {
         const Ap& a = sAps[i];
-        if (sFilterCh && a.ch != sFilterCh) continue;
         lv_obj_t* row = box(sList, CW - 24, 46);
         lv_obj_set_style_radius(row, 10, 0);
         lv_obj_set_style_bg_color(row, cSurf2(), 0);
@@ -168,10 +139,7 @@ static void refreshList() {
         snprintf(b, sizeof(b), "CH %u  %d dBm", a.ch, (int)a.rssi);
         lv_obj_t* d = label(row, F.small, cText2(), b);
         lv_obj_align(d, LV_ALIGN_RIGHT_MID, -12, 0);
-        shown++;
-        if (shown >= 8) break;   // bound the drilled list height
     }
-    updateScopeBars();
 }
 
 // ---- actions ---------------------------------------------------------------
@@ -234,40 +202,10 @@ void buildReconWifi(lv_obj_t* scr) {
     sCountLbl = caption(p, "Tap Scan", cText2());
     lv_obj_set_pos(sCountLbl, M, CONTENT_Y);
 
-    // ---- per-channel scope strip (13 bars, one row, no wrap) -------------
-    // Clears the title row; sits just under it. Each bar: width for 13 cols.
-    int barW = (CW - 20) / 13;                 // ~26px
-    int stripY = CONTENT_Y + 40;
-    lv_obj_t* strip = box(p, CW, 40);
-    lv_obj_set_pos(strip, M, stripY);
-    lv_obj_remove_flag(strip, LV_OBJ_FLAG_SCROLLABLE);
-    for (int ch = 1; ch <= 13; ch++) {
-        lv_obj_t* bar = box(strip, barW - 3, 6);
-        if (ch == 1) lv_obj_set_pos(bar, 0, 34 - 6);
-        else lv_obj_set_pos(bar, (ch - 1) * barW, 34 - 6);
-        lv_obj_set_style_radius(bar, 2, 0);
-        lv_obj_set_style_bg_color(bar, cStroke(), 0);
-        lv_obj_set_style_bg_opa(bar, LV_OPA_40, 0);
-        pressable(bar);
-        lv_obj_add_event_cb(bar, [](lv_event_t* e) {
-            int ch = (int)(intptr_t)lv_event_get_user_data(e);
-            haptic(HAPTIC_TICK);
-            sFilterCh = (sFilterCh == ch) ? 0 : ch;   // toggle drill / back to all
-            refreshList();
-        }, LV_EVENT_CLICKED, (void*)(intptr_t)ch);
-        sChBars[ch] = bar;
-    }
-    // channel numbers under the bars
-    for (int ch = 1; ch <= 13; ch++) {
-        char b[4]; snprintf(b, sizeof(b), "%d", ch);
-        lv_obj_t* cn = label(strip, F.cap, cText3(), b);
-        lv_obj_set_pos(cn, (ch - 1) * barW + 2, 0);
-    }
-
     // one bounded, LVGL-scrollable list card (exactly DeauthPage's shape)
-    int listH = SCR_H - CONTENT_Y - 220;
+    int listH = SCR_H - CONTENT_Y - 120;
     lv_obj_t* listCard = card(p, CW, listH);
-    lv_obj_set_pos(listCard, M, stripY + 42);
+    lv_obj_set_pos(listCard, M, CONTENT_Y + 28);
     sList = box(listCard, CW - 16, LV_SIZE_CONTENT);
     lv_obj_set_pos(sList, 8, 8);
     lv_obj_set_flex_flow(sList, LV_FLEX_FLOW_COLUMN);
@@ -275,7 +213,7 @@ void buildReconWifi(lv_obj_t* scr) {
     lv_obj_set_scroll_dir(listCard, LV_DIR_VER);
     lv_obj_set_scrollbar_mode(listCard, LV_SCROLLBAR_MODE_OFF);
 
-    int by = stripY + 42 + listH + 12;
+    int by = CONTENT_Y + 28 + listH + 12;
     int bw = (CW - 16) / 3;
     lv_obj_t* scanBtn = secondaryButton(p, bw, 56, ICO_WIFI, "Scan");
     lv_obj_set_pos(scanBtn, M, by);
