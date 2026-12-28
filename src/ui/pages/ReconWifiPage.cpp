@@ -356,13 +356,16 @@ static void onFieldStub(lv_event_t*) { haptic(HAPTIC_TICK); /* intentionally no-
 //  lifecycle
 // ===========================================================================
 static void onShow() {
+    // Keep this light: it runs on the UI task. NEVER scan here — wifi.scan
+    // blocks for seconds while it sweeps the band and would hang the page (and
+    // trip the watchdog) on every open. The page opens empty; the user taps
+    // Scan to populate.
     char resp[96];
     dispatch("wifi.status", "{}", resp, sizeof(resp));
     char c[8] = ""; jsonVal(resp, "\"connected\"", c, sizeof(c));
     sWasConnected = (strncmp(c, "true", 4) == 0);
     sOrca = (SettingsStorage::get().opMode == OPMODE_ORCA);
     if (sFieldRow) setHidden(sFieldRow, !sOrca);
-    doScan();
 }
 
 static void onHide() {
