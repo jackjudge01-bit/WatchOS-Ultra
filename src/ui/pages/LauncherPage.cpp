@@ -113,6 +113,13 @@ static void buildGrid(lv_obj_t* parent, const MenuEntry* entries, int count) {
     lv_obj_set_style_pad_top(parent, 6, 0);
     lv_obj_set_style_pad_bottom(parent, 64, 0);
 
+    // Explicit content height: the composited scroller derives its scroll range
+    // from lv_obj_get_height(scrollContent), and LV_SIZE_CONTENT under-reports on
+    // a flex-wrap grid before layout settles — which stranded every tile past the
+    // first screen (Recon/Orca). 3 columns; 120 px cells; 16 px row gap.
+    int rows = (count + 2) / 3;
+    lv_obj_set_height(parent, 6 + rows * 120 + (rows > 1 ? (rows - 1) * 16 : 0) + 64);
+
     for (int i = 0; i < count; i++) {
         const MenuEntry& a = entries[i];
         lv_obj_t* cell = box(parent, 120, 120);
