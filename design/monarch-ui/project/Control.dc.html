@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Monarch — Control Center</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.screen{width:410px;height:502px;position:relative;overflow:hidden;background:#2A3B4D;
+  font-family:'Rajdhani',sans-serif;color:#A8C0C8}
+.back{position:absolute;top:20px;left:22px;width:40px;height:40px;border-radius:50%;background:#4A5D6D;display:flex;align-items:center;justify-content:center}
+.back .i{font-family:'Material Symbols Outlined';font-size:22px;color:#A8C0C8;line-height:1}
+.title{position:absolute;top:22px;left:76px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:21px;letter-spacing:2px;color:#A8C0C8}
+.uline{position:absolute;top:60px;left:76px;width:28px;height:4px;border-radius:2px;background:var(--ac)}
+.view{position:absolute;left:0;right:0;top:100px;bottom:0;overflow-y:auto;padding:4px 22px 40px}
+.card{background:#3A4D5D;border:1px solid #5A6D7D;border-radius:24px;padding:16px;margin-bottom:12px}
+.cap{font-size:12px;font-weight:700;letter-spacing:2px;color:#6B8A95;margin-bottom:6px}
+.h{font-size:19px;font-weight:700;color:#A8C0C8;margin-bottom:10px}
+.kv{display:flex;align-items:center;gap:10px;margin:8px 0}
+.kv .i{font-family:'Material Symbols Outlined';font-size:20px;color:#8AA0AC;line-height:1}
+.kv .k{flex:1;font-weight:600;font-size:15px;color:#A8C0C8}
+.kv .v{font-size:14px;color:#8AA0AC}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:color-mix(in srgb,#30D158 28%,transparent);color:#30D158;font-weight:700;font-size:12px;letter-spacing:1px}
+.qr{width:96px;height:96px;border-radius:12px;background:#4A5D6D;border:1px solid #5A6D7D;display:flex;align-items:center;justify-content:center;margin:4px auto}
+.qr .i{font-family:'Material Symbols Outlined';font-size:52px;color:#6B8A95}
+.desc{font-size:14px;color:#8AA0AC;line-height:1.5}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Orbitron:wght@700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+</helmet>
+<div class="screen" style="--ac: {{accent}}">
+  <div class="back"><span class="i">arrow_back</span></div>
+  <div class="title">CONTROL CENTER</div>
+  <div class="uline"></div>
+  <div class="view">
+    <div class="card">
+      <div class="cap">COMPANION PANEL</div>
+      <div class="h">Web control panel</div>
+      <div class="kv"><span class="i">wifi_tethering</span><span class="k">Access point</span><span class="pill">ON</span></div>
+      <div class="kv"><span class="i">router</span><span class="k">SSID</span><span class="v">MONARCH-7F3A</span></div>
+      <div class="kv"><span class="i">link</span><span class="k">Panel</span><span class="v">192.168.4.1</span></div>
+      <div class="qr"><span class="i">qr_code_2</span></div>
+    </div>
+    <div class="card">
+      <div class="desc">Scan the code to drive the watch from a phone or laptop browser — screen mirror, touch, type, side buttons, SD files, reboot. PIN-gated; the PIN shows on the watch.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#C2552A"},"$preview":{"width":410,"height":502}}'>
+class Component extends DCLogic {
+  renderVals() { return { accent: this.props.accent ?? '#C2552A' }; }
+}
+</script>
+</body>
+</html>

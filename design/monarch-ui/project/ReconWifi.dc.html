@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Monarch — Recon / WiFi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.screen{width:410px;height:502px;position:relative;overflow:hidden;background:#2A3B4D;font-family:'Rajdhani',sans-serif;color:#A8C0C8}
+.back{position:absolute;top:20px;left:22px;width:40px;height:40px;border-radius:50%;background:#4A5D6D;display:flex;align-items:center;justify-content:center}
+.back .i{font-family:'Material Symbols Outlined';font-size:22px;color:#A8C0C8;line-height:1}
+.title{position:absolute;top:22px;left:76px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:24px;letter-spacing:3px;color:#A8C0C8}
+.crumb{position:absolute;top:52px;left:76px;font-size:12px;font-weight:600;letter-spacing:1px;color:#6B8A95}
+.uline{position:absolute;top:70px;left:76px;width:28px;height:4px;border-radius:2px;background:var(--ac)}
+.view{position:absolute;left:0;right:0;top:100px;bottom:0;overflow-y:auto;padding:4px 22px 40px}
+.btns{display:flex;gap:8px}
+.b{flex:1;height:50px;border-radius:14px;background:#4A5D6D;border:1px solid transparent;display:flex;align-items:center;gap:8px;padding:0 12px;box-sizing:border-box;font-family:inherit}
+.b .i{font-family:'Material Symbols Outlined';font-size:20px;color:#8AA0AC;line-height:1}
+.b .t{flex:1;font-weight:600;font-size:14px;color:#A8C0C8}
+button.b{cursor:pointer;text-align:left}
+.b.on{border:2px solid var(--ac)} .b.on .i{color:var(--ac)}
+.badge{font-size:11px;font-weight:700;color:#6B8A95} .b.on .badge{color:var(--ac)}
+.card{margin-top:12px;background:#344a5a;border:1px solid #5A6D7D;border-radius:20px;padding:12px 14px}
+.caprow{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.cap{font-size:12px;font-weight:700;letter-spacing:2px;color:#6B8A95}
+.band{margin-left:auto;font-size:11px;font-weight:700;color:#8AA0AC;letter-spacing:1px}
+.hint{font-size:10px;color:#6B8A95;margin-bottom:8px}
+
+/* live signal waveform */
+.wcard{margin-top:12px;background:#344a5a;border:1px solid #5A6D7D;border-radius:20px;padding:12px 14px}
+.wave{position:relative;height:84px;margin-top:8px;border-radius:12px;background:linear-gradient(180deg,#223240,#1b2832);overflow:hidden}
+.wave svg{position:absolute;left:0;top:0;height:84px;width:820px;animation:scrollx 6s linear infinite}
+.wave polyline{fill:none;stroke:var(--ac);stroke-width:2;filter:drop-shadow(0 0 3px var(--ac))}
+@keyframes scrollx{from{transform:translateX(0)}to{transform:translateX(-410px)}}
+.wmeta{position:absolute;left:12px;top:8px;z-index:2}
+.wmeta .lab{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:2px;color:#8AA0AC}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 6px var(--ac);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.wmeta .ap{font-size:12px;color:#6B8A95;margin-top:2px}
+.wval{position:absolute;right:12px;top:6px;z-index:2;text-align:right}
+.wval .n{font-family:'Orbitron',sans-serif;font-weight:700;font-size:26px;color:var(--ac);line-height:1}
+.wval .u{display:block;font-size:10px;color:#8AA0AC;letter-spacing:1px}
+
+.chart{display:flex;align-items:flex-end;gap:3px;height:98px}
+.cbar{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;background:none;border:none;padding:0;cursor:pointer;font-family:inherit}
+.cbar .ct{font-size:9px;color:#8AA0AC;font-variant-numeric:tabular-nums;font-weight:700}
+.cbar .fill{width:100%;border-radius:3px 3px 0 0;background:#3CB2B8;min-height:3px}
+.cbar.sel .fill{background:var(--ac);box-shadow:0 0 8px var(--ac)}
+.cbar .cn{font-size:9px;color:#6B8A95}
+.cbar.sel .cn{color:var(--ac);font-weight:700}
+.dhead{display:flex;align-items:baseline;margin:14px 0 2px;padding-top:10px;border-top:1px solid #4a5d6d}
+.dhead .c{font-family:'Orbitron',sans-serif;font-weight:700;font-size:15px;letter-spacing:1px;color:var(--ac)}
+.dhead .n{margin-left:auto;font-size:12px;font-weight:700;color:#8AA0AC}
+.drow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #3c5567}
+.drow .v{font-size:13px;font-weight:600;color:#A8C0C8;min-width:58px}
+.drow .m{font-size:11px;color:#6B8A95;font-family:ui-monospace,monospace;flex:1}
+.drow .mb{width:48px;height:6px;border-radius:3px;background:#3c5567;overflow:hidden}
+.drow .mb i{display:block;height:100%;background:#3CB2B8}
+.drow .d{width:42px;text-align:right;font-size:11px;color:#8AA0AC;font-variant-numeric:tabular-nums}
+.empty{padding:14px 0;text-align:center;font-size:13px;color:#6B8A95}
+.sec{font-weight:700;font-size:13px;letter-spacing:2px;color:#8AA0AC;text-transform:uppercase;margin:14px 2px 8px}
+.fb{display:flex;gap:8px}
+.fbtn{flex:1;height:50px;border-radius:14px;background:#4A5D6D;border:2px solid var(--ac);display:flex;align-items:center;gap:8px;padding:0 12px;box-sizing:border-box}
+.fbtn .i{font-family:'Material Symbols Outlined';font-size:20px;color:var(--ac);line-height:1}
+.fbtn .t{font-weight:600;font-size:13px;color:#A8C0C8}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Orbitron:wght@700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+</helmet>
+<div class="screen" style="--ac: {{accent}}">
+  <div class="back"><span class="i">arrow_back</span></div>
+  <div class="title">WIFI</div>
+  <div class="crumb">RECON</div>
+  <div class="uline"></div>
+  <div class="view">
+    <div class="btns">
+      <div class="b"><span class="i">wifi</span><span class="t">Scan</span></div>
+      <button class="{{monClass}}" onClick="{{toggle}}"><span class="i">{{monIcon}}</span><span class="t">Monitor</span><span class="badge">{{monLabel}}</span></button>
+      <div class="b"><span class="i">shuffle</span><span class="t">MAC</span></div>
+    </div>
+
+    <div class="wcard">
+      <div class="caprow"><span class="cap">LIVE SIGNAL</span><span class="band">RSSI</span></div>
+      <div class="wave">
+        <div class="wmeta"><div class="lab"><span class="dot"></span>LIVE</div><div class="ap">BT-Hub-9F2A · ch 6</div></div>
+        <div class="wval"><span class="n">-54</span><span class="u">dBm</span></div>
+        <svg viewBox="0 0 820 84" preserveAspectRatio="none">
+          <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C2552A" stop-opacity="0.35"/><stop offset="1" stop-color="#C2552A" stop-opacity="0"/></linearGradient></defs>
+          <polygon fill="url(#wg)" stroke="none" points="0,40 20.5,34 41,46 61.5,30 82,52 102.5,38 123,20 143.5,44 164,33 184.5,50 205,26 225.5,42 246,55 266.5,31 287,22 307.5,47 328,36 348.5,51 369,28 389.5,43 410,40 430.5,34 451,46 471.5,30 492,52 512.5,38 533,20 553.5,44 574,33 594.5,50 615,26 635.5,42 656,55 676.5,31 697,22 717.5,47 738,36 758.5,51 779,28 799.5,43 820,40 820,84 0,84"/>
+          <polyline points="0,40 20.5,34 41,46 61.5,30 82,52 102.5,38 123,20 143.5,44 164,33 184.5,50 205,26 225.5,42 246,55 266.5,31 287,22 307.5,47 328,36 348.5,51 369,28 389.5,43 410,40 430.5,34 451,46 471.5,30 492,52 512.5,38 533,20 553.5,44 574,33 594.5,50 615,26 635.5,42 656,55 676.5,31 697,22 717.5,47 738,36 758.5,51 779,28 799.5,43 820,40"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="caprow"><span class="cap">NETWORKS / CHANNEL</span><span class="band">2.4 GHz</span></div>
+      <div class="hint">Tap a channel to see its devices</div>
+      <div class="chart">
+        <sc-for list="{{bars}}" as="b" hint-placeholder-count="13"><button class="{{b.cls}}" onClick="{{b.pick}}"><span class="ct">{{b.count}}</span><span class="fill" style="height:{{b.h}}%"></span><span class="cn">{{b.n}}</span></button></sc-for>
+      </div>
+
+      <div class="dhead"><span class="c">CH {{sel}}</span><span class="n">{{selCount}} devices</span></div>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><div class="empty">No devices seen on this channel</div></sc-if>
+      <sc-for list="{{selDevs}}" as="d" hint-placeholder-count="5"><div class="drow"><span class="v">{{d.vendor}}</span><span class="m">{{d.mac}}</span><span class="mb"><i style="width:{{d.bar}}%"></i></span><span class="d">{{d.dbm}}</span></div></sc-for>
+    </div>
+
+    <div class="sec">Field-Op</div>
+    <div class="fb">
+      <div class="fbtn"><span class="i">local_fire_department</span><span class="t">Deauth</span></div>
+      <div class="fbtn"><span class="i">podcasts</span><span class="t">Beacon</span></div>
+      <div class="fbtn"><span class="i">bolt</span><span class="t">Raw TX</span></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#C2552A"},"$preview":{"width":410,"height":502}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sel = (this.state && this.state.ch) || 6;
+    const on = !!(this.state && this.state.monitor);
+    const dev = {
+      1:  [['Apple','a4:83:e7','-58',86],['Google','3c:5a:b4','-64',74],['Samsung','dc:71:96','-70',60],['Espressif','7c:df:a1','-77',42]],
+      3:  [['Amazon','fc:a1:83','-73',52],['Roku','b8:3e:59','-80',34]],
+      6:  [['Apple','5c:95:ae','-52',92],['Intel','88:b1:11','-59',80],['Samsung','3c:5a:b4','-63',70],['Sonos','94:9f:3e','-69',58],['Espressif','24:6f:28','-75',46],['Google','1c:f2:9a','-81',30]],
+      9:  [['Nest','64:16:66','-78',38]],
+      11: [['Apple','a0:99:9b','-55',84],['Samsung','e8:50:8b','-61',72],['LG','c4:36:55','-67',60],['Espressif','30:ae:a4','-74',48],['Dyson','f0:2f:a8','-82',28]]
+    };
+    const counts = {}; for (let n = 1; n <= 13; n++) counts[n] = (dev[n] || []).length;
+    const max = Math.max(1, ...Object.values(counts));
+    const bars = [];
+    for (let n = 1; n <= 13; n++) {
+      const c = counts[n];
+      bars.push({ n, count: c, h: c ? Math.round(c / max * 100) : 3, cls: n === sel ? 'cbar sel' : 'cbar', pick: () => this.setState({ ch: n }) });
+    }
+    const selDevs = (dev[sel] || []).map(d => ({ vendor: d[0], mac: d[1], dbm: d[2], bar: d[3] }));
+    return {
+      accent: this.props.accent ?? '#C2552A',
+      monLabel: on ? 'LIVE' : 'IDLE',
+      monIcon: on ? 'visibility' : 'visibility_off',
+      monClass: on ? 'b on' : 'b',
+      toggle: () => this.setState({ monitor: !on }),
+      bars, sel, selCount: counts[sel], selDevs, empty: counts[sel] === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

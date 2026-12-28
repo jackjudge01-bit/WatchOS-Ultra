@@ -8,6 +8,12 @@ file (where things stand). Updated on every handoff — newest entry on top.
 - **Target:** LilyGO T-Watch Ultra (ESP32-S3) — "Monarch" fork of WatchOS-Ultra
 - **End user:** a non-technical wearer. Readable, English, works out of the box.
 
+**Everything lives in this repo now:**
+- `design/monarch-ui/` — the UI mockups (the Monarch UI Design canvas source: boards + `canvas.json`). Live/editable canvas: https://claude.ai/artifact/C6VDeKWGRehu841ebmmgp9
+- `docs/monarch-working-doc.md` — the living working doc (feature source of truth, roadmap, decisions).
+- `docs/monarch-context-and-history.md` — archived background / why behind the design.
+- `CREW.md`, `BUILD.md` — crew workflow and build/flash runbook. Firmware is the rest of the tree.
+
 ## Known traps (do not relearn the hard way)
 - **Flash baud = 115200.** Pinned in `platformio.ini`. 921600 drops the 2.5 MB
   image mid-write on this unit's USB-JTAG bridge. Do not raise it.
