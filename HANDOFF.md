@@ -1,6 +1,27 @@
 # Monarch — handoff / status
 
-**Read this first if you are resuming Monarch.** Clone the repo, read
+**Read this first if you are resuming Monarch.**
+
+## Status — 2026-12-28 (Khan took the con; tight Recon base VERIFIED on-device)
+
+**HEAD of `main`: `83998a6`** (contains the `3ece93b` tight Recon rebuild + launcher scroll fix).
+
+**Khan (took over from claude) did this session:**
+- Pulled to `83998a6`, read HANDOFF/CREW/BUILD.
+- Built clean: `[SUCCESS]` (Flash 89.7%, RAM 40.6%, `firmware.bin` 2.82 MB).
+- Flashed on-device (1200-baud touch → ROM bootloader; hash verified; hard reset).
+- **Verified on-device: serial ALIVE** (`watchctl time` → `TIME_SET`), **navigated to Recon (page 24) → `PAGE 24`** responded, page renders, **no crash / no USB drop / no freeze**.
+
+**Verdict:** the tight Recon base (`3ece93b` in `83998a6`) is **stable on-device** — the S3 render-crash is GONE. The DECISION PENDING from the prior handoff is resolved on the side of (a): the tight base is good, so we can re-add the per-channel scope and RSSI waveform incrementally, built tight, each verified on-device.
+
+**Next (incremental re-add, each built+flashed+verified):**
+1. Per-channel scope (ch 1–13 bars → drill list of networks on that channel).
+2. RSSI waveform — NO 150 ms full redraw (that was the crash); use a low-rate/throttled path or cached surface.
+
+**Serial screenshot caveat:** `watchctl.py shot` is flaky (“device reports readiness but returned no data”) — judge on-screen + serial (`goto 24`/`time`/`K` work). Verified serial commands: `goto <id>` (numeric works even though the PAGES map lacks `recon`), `time`.
+
+**Revive if a build bricks the watch:** `f8bd9e7` (last known-good, launcher-verified).
+ Clone the repo, read
 `CREW.md` (how the crew works) and `BUILD.md` (how to build + flash), then this
 file (where things stand). Updated on every handoff — newest entry on top.
 
